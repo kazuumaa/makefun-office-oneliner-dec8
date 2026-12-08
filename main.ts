@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // One original office one-liner, invented for The Office One-Liner Open.
@@ -16,4 +16,10 @@ if (text.includes("\n")) {
 }
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), text, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, text, "utf8");
+
+// Verify the write landed exactly: a truncated or altered file must fail loudly.
+if (readFileSync(outPath, "utf8") !== text) {
+  throw new Error("entry.txt does not match the submitted line");
+}
